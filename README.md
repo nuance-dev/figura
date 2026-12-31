@@ -1,5 +1,7 @@
 # Figura - A Free MacOS (14+) Native Background Remover
 
+> New: [**Anyfile**](https://github.com/nuance-dev/anyfile) opens any file, on Mac, Windows, Linux and in the [browser](https://nuance-dev.github.io/anyfile/desk/). Free and open source.
+
 ![image](https://github.com/user-attachments/assets/dc2dc142-ef86-4655-9034-2cb1e52db842)
 
 
