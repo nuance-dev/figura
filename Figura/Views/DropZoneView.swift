@@ -1,36 +1,48 @@
 import SwiftUI
 
 struct DropZoneView: View {
-    @Binding var isDragging: Bool
-    let onTap: () -> Void
-    
+    let isTargeted: Bool
+    let choose: () -> Void
+    let paste: () -> Void
+
     var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 15) {
-                Image(systemName: "arrow.down.circle")
-                    .font(.system(size: 50))
-                    .foregroundColor(.secondary)
-                
-                Text("Click or drop image here")
-                    .font(.title3)
-                    .foregroundColor(.secondary)
+        ZStack {
+            Color(nsColor: .textBackgroundColor)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: choose)
+                .accessibilityHidden(true)
+            VStack(spacing: 24) {
+                VStack(spacing: 10) {
+                    Image("Lift")
+                        .resizable()
+                        .frame(width: 158, height: 124)
+                        .padding(.bottom, 8)
+                        .accessibilityHidden(true)
+                    Text(isTargeted ? "Release to remove the background" : "Drop an image here")
+                        .font(.title.weight(.semibold))
+                    Text("Remove the background and keep the subject.")
+                        .foregroundStyle(.secondary)
+                }
+                .onTapGesture(perform: choose)
+                HStack(spacing: 12) {
+                    Button("Choose Image…", action: choose)
+                        .buttonStyle(.borderedProminent)
+                        .help("Open an image (⌘O)")
+                    Button(action: paste) {
+                        HStack(spacing: 10) {
+                            Text("Paste")
+                            Text("⌘V").foregroundStyle(.secondary).accessibilityHidden(true)
+                        }
+                    }
+                }
+                .controlSize(.large)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 15)
-                    .strokeBorder(isDragging ? Color.accentColor : Color.secondary.opacity(0.3),
-                                style: StrokeStyle(lineWidth: 2, dash: [10]))
-                    .background(Color.clear)
-            )
-            .padding()
         }
-        .buttonStyle(PlainButtonStyle())
-        .overlay(
-            isDragging ?
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.accentColor, lineWidth: 2)
-                .padding()
-            : nil
-        )
+        .overlay(alignment: .bottom) {
+            Label("Processed on this Mac with Apple Vision", systemImage: "lock")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 24)
+        }
     }
 }

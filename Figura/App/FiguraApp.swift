@@ -3,15 +3,12 @@ import AppKit
 
 @main
 struct FiguraApp: App {
-    @AppStorage("isDarkMode") private var isDarkMode = false
     @StateObject private var menuBarController = MenuBarController()
     @State private var showingUpdateSheet = false
     
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .preferredColorScheme(isDarkMode ? .dark : .light)
-                .background(WindowAccessor())
                 .environmentObject(menuBarController)
                 .sheet(isPresented: $showingUpdateSheet) {
                     MenuBarView(updater: menuBarController.updater)
@@ -27,8 +24,10 @@ struct FiguraApp: App {
                     }
                 }
         }
-        .windowStyle(HiddenTitleBarWindowStyle())
+        .defaultSize(width: 800, height: 620)
+        .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            ImageCommands()
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates...") {
                     showingUpdateSheet = true
@@ -45,6 +44,42 @@ struct FiguraApp: App {
                 }
                 
                 Divider()
+            }
+        }
+    }
+}
+
+private struct ImageCommands: Commands {
+    @FocusedObject private var editor: Editor?
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button("Open Image…") { editor?.choose() }
+                .keyboardShortcut("o")
+                .disabled(editor?.isExporting != false)
+        }
+        CommandGroup(replacing: .saveItem) {
+            Button("Export PNG…") { editor?.export() }
+                .keyboardShortcut("s")
+                .disabled(editor?.canExport != true)
+        }
+        CommandGroup(replacing: .pasteboard) {
+            Button("Copy Cutout") { editor?.copy() }
+                .keyboardShortcut("c")
+                .disabled(editor?.canExport != true)
+            Button("Paste Image") { editor?.paste() }
+                .keyboardShortcut("v")
+                .disabled(editor?.isExporting != false)
+            Divider()
+            Button("Clear Image") { editor?.clear() }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(editor?.canExport != true)
+        }
+        CommandGroup(after: .toolbar) {
+            ForEach(Array(ReviewMode.allCases.enumerated()), id: \.offset) { index, mode in
+                Button(mode.rawValue) { editor?.review.mode = mode }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
+                    .disabled(editor?.result == nil || editor?.isLoading == true)
             }
         }
     }
